@@ -14,6 +14,7 @@ in this repository.
 - `architecture-visualization`
 - `abi-compatibility`
 - `development-plan`
+- `metal-gpu-capture`
 
 ## Use in another project
 
