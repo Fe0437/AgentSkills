@@ -42,10 +42,12 @@ test("only a wrap of a name's hash or of text is an identity, and it is not coun
     "const auto target{TextureTargetId{.Value = core::component::NameHash(text)}};",
     "consteval NodeId NodeIdOf(const std::string_view name) { return {.Value = component::NameHash(name)}; }",
     "struct ToolId { std::string_view Value{}; friend constexpr bool operator==(ToolId, ToolId) = default; };",
+    "class Name { consteval explicit Name(const std::string_view text) : _identity{NameIdentity(text)} {} };",
+    "class Mixed { Mixed(int count) : _count{count}, _identity{NameIdentity(text)} {} };",
     "struct Note { std::string Value{}; int Count{}; };",
     "DocumentId next{.Value = _nextIdentity++};"
   ]);
-  assert.deepEqual([...identities].sort(), ["GraphProfileId", "NamedIdentity", "NodeId", "TextureTargetId", "ToolId"]);
+  assert.deepEqual([...identities].sort(), ["GraphProfileId", "Name", "NamedIdentity", "NodeId", "TextureTargetId", "ToolId"]);
   const source = "struct NodeId { int Value; }; struct TileRevision { int Value; }; struct DocumentId { int Value; };";
   assert.deepEqual(countClasses(source, identities), { classes: 2, abstract: 0 });
 });

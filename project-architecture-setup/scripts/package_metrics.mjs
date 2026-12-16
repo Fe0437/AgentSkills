@@ -21,8 +21,9 @@ export function readQuotedIncludes(source) {
 /**
  * The types that only name something: a wrap of a name's hash or a wrap of text.
  *
- * A hash wrap is found from the code that makes it: `NamedIdentity<X>`, `X{.Value = NameHash(...)}`, or a
- * function returning `X` that is nothing but that hash. A text wrap is a type whose only field is
+ * A hash wrap is found from the code that makes it: `NamedIdentity<X>`, `X{.Value = NameHash(...)}`, a
+ * function returning `X` that is nothing but that hash, or a constructor of `X` whose only member initializer is
+ * that hash. A text wrap is a type whose only field is
  * text called `Value`. A counter such as `DocumentId` or a revision is not one: it holds a value of its own.
  */
 export function findIdentities(sources) {
@@ -31,6 +32,7 @@ export function findIdentities(sources) {
     /\bNamedIdentity<\s*(?:[\w:]*::)?(\w+)\s*>/g,
     new RegExp(String.raw`\b(?!return\b)(\w+)\s*\{\s*\.Value\s*=\s*` + hash, "g"),
     new RegExp(String.raw`\b(\w+)\s+\w+\([^)]*\)[^{;]*\{\s*return\s*\{\s*\.Value\s*=\s*` + hash, "g"),
+    new RegExp(String.raw`\b(\w+)\s*\([^)]*\)\s*:\s*\w+\s*\{\s*` + hash + String.raw`[^)]*\)\s*\}\s*\{`, "g"),
     /\b(?:struct|class)\s+(\w+)\s*\{\s*std::string(?:_view)?\s+Value\s*\{\s*\}\s*;\s*(?:friend[^;{}]*;\s*)*\}/g
   ];
   const identities = new Set(["NamedIdentity"]);

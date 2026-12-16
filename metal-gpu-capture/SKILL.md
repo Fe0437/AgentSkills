@@ -56,6 +56,23 @@ counter tables, retaining XML evidence and printing a compact JSON summary. It r
 directory. Counts describe recorded rows, not performance or causality. Use this before loading a large
 trace into context; read only the evidence needed for the diagnosis.
 
+## Record and compare traces
+
+Run `python3 scripts/record_trace.py --output NEW.trace [--counters] -- EXECUTABLE ARGUMENTS...`. It records a
+Metal System Trace, or with `--counters` the GPU counters (occupancy, limiters, bandwidth, TLB misses). The
+command's output goes beside the trace, in `NEW.stdout`. It refuses an existing output.
+
+Run `python3 scripts/compare_traces.py --process NAME [LABEL=]TRACE...` to compare traces of one process. The first
+is the base. For each trace it reports the GPU intervals of that process, the time they cover joined where they
+overlap, the bursts they form (`--burst-gap-us`), and each counter's mean and maximum over the samples taken while
+the process had GPU work. The exported tables are kept in `TRACE.export/`, so a later comparison does not export
+them again. A large counter trace takes minutes the first time.
+
+Record only the work to compare. Anything that changes how the GPU runs it, such as timestamps behind barriers,
+must not run in the recorded process. Take durations from a system trace or from the program's own GPU times: a
+counter recording changes the interval times it shows, so read it for counters only. Counters say which unit is
+busy; a counter that is low everywhere says the GPU waits, not why.
+
 ## Xcode counter export
 
 In the Metal debugger's Performance view, Counters → Share → Export Encoder Counters saves a CSV.
